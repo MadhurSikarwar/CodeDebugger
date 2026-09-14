@@ -1,5 +1,6 @@
 /** One-line plain-language explanation of the current step. */
 import { useMemo } from "react";
+import { errorHint } from "../../lib/errorHints";
 import { narrate, segments, type Tone } from "../../lib/narrate";
 import { useStepData } from "../../hooks/useStepData";
 import { useExecution } from "../../stores/executionStore";
@@ -44,7 +45,7 @@ export function NarrationBar() {
   } else if (trace?.compileError) {
     tone = "error";
     body = segments(`\`${trace.compileError.type}\` on line ${trace.compileError.line}: ${trace.compileError.msg}`);
-    detail = "Fix the highlighted line and run again.";
+    detail = errorHint(trace.compileError.type, trace.compileError.msg) ?? "Fix the highlighted line and run again.";
   } else if (endNote) {
     tone = END_NOTES[endNote.reason] as "warn";
     body = [{ code: false, text: endNote.message ?? endNote.reason }];
@@ -68,7 +69,7 @@ export function NarrationBar() {
           {body.map((s, i) => (s.code ? <code key={i}>{s.text}</code> : <span key={i}>{s.text}</span>))}
         </span>
         {detail && (
-          <span className="narration-detail">
+          <span className="narration-detail" title={detail.replace(/`/g, "")}>
             {segments(detail).map((s, i) => (s.code ? <code key={i}>{s.text}</code> : <span key={i}>{s.text}</span>))}
           </span>
         )}

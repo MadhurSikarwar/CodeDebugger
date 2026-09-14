@@ -2,11 +2,11 @@
  * Arrange heap objects on a grid so pointer arrows mostly flow left → right.
  *
  * Roots are discovered in the order the stack panel lists variables; each new
- * root starts a row. A depth-first walk places linked objects (Node → Node →
- * Node, or an instance's fields) along the same row. When a container holds
- * several objects (a list of lists, a dict of objects), its first child stays
- * on the row and later children open new rows directly beneath it, aligned in
- * the child column — so a matrix renders as a column of row-lists.
+ * root starts a row. A depth-first walk places an object's first child on the
+ * same row (so Node → Node → Node reads as a line) and every further child on
+ * a new row directly beneath the parent's subtree, one column to the right.
+ * That turns a matrix into a column of row-lists and a binary tree into a
+ * sideways tree: left subtree along the row, right subtree below it.
  */
 import type { FrameSnapshot, HeapKind, HeapObject, Step, Value } from "@codelens/core";
 
@@ -83,12 +83,11 @@ export function layoutHeap(step: Step, frames: FrameSnapshot[], hidden: Readonly
     const firstCell = cells.length - 1;
 
     const obj = step.heap[id];
-    const isContainer = obj.kind !== "instance";
     let n = 0;
     for (const childNum of childRefs(obj)) {
       const child = String(childNum);
       if (placed.has(child) || !visible(child)) continue;
-      if (!isContainer || n === 0) {
+      if (n === 0) {
         place(child, self.row, rowEnd[self.row]);
       } else {
         const bottom = Math.max(...cells.slice(firstCell).map((c) => c.row));

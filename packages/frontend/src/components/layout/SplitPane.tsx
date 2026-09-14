@@ -9,6 +9,8 @@ interface SplitPaneProps {
   min?: number;
   max?: number;
   children: [ReactNode, ReactNode];
+  /** hide the first pane (kept mounted) and give the second all the space */
+  collapseFirst?: boolean;
 }
 
 const load = (id: string, fallback: number) => {
@@ -20,7 +22,7 @@ const load = (id: string, fallback: number) => {
   }
 };
 
-export function SplitPane({ id, direction, initial, min = 0.15, max = 0.85, children }: SplitPaneProps) {
+export function SplitPane({ id, direction, initial, min = 0.15, max = 0.85, children, collapseFirst = false }: SplitPaneProps) {
   const [ratio, setRatio] = useState(() => load(id, initial));
   const ref = useRef<HTMLDivElement>(null);
   const bumpLayout = useHighlight((s) => s.bumpLayout);
@@ -57,10 +59,11 @@ export function SplitPane({ id, direction, initial, min = 0.15, max = 0.85, chil
 
   return (
     <div ref={ref} className={`split split-${direction}`}>
-      <div className="split-pane" style={{ flexBasis: `${ratio * 100}%` }}>
+      <div className="split-pane" style={{ flexBasis: `${ratio * 100}%` }} hidden={collapseFirst}>
         {children[0]}
       </div>
       <div
+        hidden={collapseFirst}
         className="split-divider"
         onPointerDown={onPointerDown}
         onDoubleClick={() => setRatio(initial)}
@@ -68,7 +71,7 @@ export function SplitPane({ id, direction, initial, min = 0.15, max = 0.85, chil
         aria-orientation={horizontal ? "vertical" : "horizontal"}
         title="Drag to resize · double-click to reset"
       />
-      <div className="split-pane" style={{ flexBasis: `${(1 - ratio) * 100}%` }}>
+      <div className="split-pane" style={{ flexBasis: collapseFirst ? "100%" : `${(1 - ratio) * 100}%` }}>
         {children[1]}
       </div>
     </div>

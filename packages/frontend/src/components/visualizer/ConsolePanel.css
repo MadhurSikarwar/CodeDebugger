@@ -53,6 +53,27 @@
   border-radius: 0 6px 6px 0;
 }
 
+.console-hint-card {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 6px;
+  border: 1px solid color-mix(in srgb, var(--change) 45%, transparent);
+  background: color-mix(in srgb, var(--change) 9%, transparent);
+  color: var(--text);
+  font-size: 12.5px;
+  line-height: 1.55;
+}
+
+.console-hint-card code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--bg-active);
+}
+
 .console-input {
   flex: 1;
   display: flex;

@@ -230,8 +230,26 @@
   white-space: nowrap;
 }
 
+button.var-name {
+  justify-self: end;
+  cursor: pointer;
+  border-radius: 3px;
+  padding: 0 3px;
+  margin-right: -3px;
+}
+
+button.var-name:hover {
+  text-decoration: underline dotted;
+  background: var(--bg-hover);
+}
+
 .var-param .var-name {
   color: var(--call);
+}
+
+.var-name.var-inspected {
+  background: color-mix(in srgb, var(--call) 22%, transparent);
+  color: var(--text);
 }
 
 .var-value {

@@ -7,6 +7,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import MonacoEditor from "@monaco-editor/react";
 import type { editor as MonacoNS } from "monaco-editor";
 import type { Trace } from "@codelens/core";
+import { errorHint } from "../../lib/errorHints";
 import { monaco } from "../../lib/monaco";
 import { lineHitCounts } from "../../lib/navigation";
 import { shortText } from "../../lib/values";
@@ -83,6 +84,7 @@ export function CodeEditor() {
     const decos: Decoration[] = [];
     const top = step.stack[step.stack.length - 1];
     const errorish = step.ev === "exception" || step.ev === "uncaught";
+    const hint = errorish ? errorHint(step.exc?.type, step.exc?.msg) : null;
 
     // call sites of every waiting frame
     for (const f of step.stack.slice(0, -1)) {
@@ -107,7 +109,11 @@ export function CodeEditor() {
         isWholeLine: true,
         className: lineClass,
         glyphMarginClassName: errorish ? "cl-glyph-error" : "cl-glyph-next",
-        glyphMarginHoverMessage: { value: errorish ? `**${step.exc?.type}**: ${step.exc?.msg ?? ""}` : "Next line to run" },
+        glyphMarginHoverMessage: {
+          value: errorish
+            ? `**${step.exc?.type}**: ${step.exc?.msg ?? ""}` + (hint ? `\n\n💡 ${hint}` : "")
+            : "Next line to run",
+        },
         stickiness: 1,
       },
     });

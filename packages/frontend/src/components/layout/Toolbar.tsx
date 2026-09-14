@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { EXAMPLES, type Example } from "../../lib/examples";
 import { shareUrl } from "../../lib/share";
 import { isStale, useExecution } from "../../stores/executionStore";
+import { useLibrary, type SavedProgram } from "../../stores/libraryStore";
 import { useSettings, type Settings } from "../../stores/settingsStore";
 import "./Toolbar.css";
 
@@ -21,7 +22,60 @@ function useDismiss(open: boolean, close: () => void) {
   return ref;
 }
 
-function ExamplesMenu() {
+function MyPrograms({ onLoad }: { onLoad: (p: SavedProgram) => void }) {
+  const programs = useLibrary((s) => s.programs);
+  const save = useLibrary((s) => s.save);
+  const remove = useLibrary((s) => s.remove);
+  const showToast = useExecution((s) => s.showToast);
+  const [name, setName] = useState("");
+
+  return (
+    <div className="menu-mine">
+      <div className="menu-group-title">My programs</div>
+      <form
+        className="mine-save"
+        onSubmit={(e) => {
+          e.preventDefault();
+          if (!name.trim()) return;
+          const { code, stdin, watches } = useExecution.getState();
+          const overwrote = save({ name, code, stdin, watches });
+          showToast(overwrote ? `Updated “${name.trim()}”` : `Saved “${name.trim()}”`);
+          setName("");
+        }}
+      >
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Name this program to save it…" maxLength={60} />
+        <button type="submit" disabled={!name.trim()}>
+          Save
+        </button>
+      </form>
+      {programs.length === 0 ? (
+        <div className="mine-empty">Saved programs stay in this browser.</div>
+      ) : (
+        <div className="mine-list">
+          {programs.map((p) => (
+            <div key={p.name} className="mine-row">
+              <button className="menu-item" onClick={() => onLoad(p)}>
+                <span className="menu-item-title">{p.name}</span>
+                <span className="menu-item-sub">
+                  {p.code.split("\n").length} lines · {new Date(p.updatedAt).toLocaleString()}
+                </span>
+              </button>
+              <button
+                className="mine-delete"
+                title="Delete"
+                onClick={() => window.confirm(`Delete “${p.name}”?`) && remove(p.name)}
+              >
+                ×
+              </button>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function ProgramsMenu() {
   const [open, setOpen] = useState(false);
   const loadExample = useExecution((s) => s.loadExample);
   const ref = useDismiss(open, () => setOpen(false));
@@ -30,27 +84,30 @@ function ExamplesMenu() {
     return acc;
   }, {});
 
+  const load = (p: Pick<Example, "code" | "stdin" | "watches">) => {
+    const current = useExecution.getState().code;
+    const known =
+      current.trim() === "" ||
+      EXAMPLES.some((x) => x.code === current) ||
+      useLibrary.getState().programs.some((x) => x.code === current);
+    if (!known && !window.confirm("Replace your current (unsaved) code?")) return;
+    loadExample(p);
+    setOpen(false);
+  };
+
   return (
     <div className="menu-wrap" ref={ref}>
       <button className={`tb-btn${open ? " on" : ""}`} onClick={() => setOpen(!open)}>
-        Examples <span className="caret">▾</span>
+        Programs <span className="caret">▾</span>
       </button>
       {open && (
         <div className="menu menu-examples">
+          <MyPrograms onLoad={load} />
           {Object.entries(groups).map(([cat, items]) => (
             <div key={cat} className="menu-group">
               <div className="menu-group-title">{cat}</div>
               {items.map((e) => (
-                <button
-                  key={e.id}
-                  className="menu-item"
-                  onClick={() => {
-                    const dirty = useExecution.getState().code.trim() !== "" && !EXAMPLES.some((x) => x.code === useExecution.getState().code);
-                    if (dirty && !window.confirm("Replace your current code with this example?")) return;
-                    loadExample(e);
-                    setOpen(false);
-                  }}
-                >
+                <button key={e.id} className="menu-item" onClick={() => load(e)}>
                   <span className="menu-item-title">{e.title}</span>
                   <span className="menu-item-sub">{e.blurb}</span>
                 </button>
@@ -162,7 +219,7 @@ export function Toolbar({ onHelp }: { onHelp: () => void }) {
         <span className="brand-lang">Python 3</span>
       </div>
 
-      <ExamplesMenu />
+      <ProgramsMenu />
 
       <button className={`run-btn${stale ? " run-stale" : ""}`} onClick={() => run({ keepStep: !!trace && !stale })} disabled={running}>
         {running ? (

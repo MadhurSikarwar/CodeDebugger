@@ -1,0 +1,155 @@
+.pq {
+  height: 100%;
+  overflow: auto;
+  padding: 8px 12px 12px;
+}
+
+.pq-empty {
+  padding: 16px;
+  color: var(--text-3);
+  font-size: 12.5px;
+}
+
+.pq code {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: var(--bg-active);
+}
+
+.pq-score {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  font-size: 12px;
+  color: var(--text-2);
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 8px;
+}
+
+.pq-intro p {
+  color: var(--text-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.pq-actions,
+.pq-form,
+.pq-result {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pq-primary,
+.pq-secondary {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.pq-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.pq-primary:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.pq-secondary {
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+}
+
+.pq-secondary:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.pq-link {
+  font-size: 11.5px;
+  color: var(--text-3);
+  text-decoration: underline;
+}
+
+.pq-card {
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  padding: 10px 12px;
+  background: var(--bg-raised);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.pq-correct {
+  border-color: var(--next);
+  background: var(--next-soft);
+}
+
+.pq-wrong {
+  border-color: var(--error);
+  background: var(--error-soft);
+}
+
+.pq-revealed {
+  border-color: var(--change);
+}
+
+.pq-kind {
+  font-size: 10.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-3);
+  font-weight: 600;
+}
+
+.pq-prompt {
+  font-size: 13.5px;
+}
+
+.pq-src {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  padding: 6px 8px;
+  border-radius: 5px;
+  background: var(--bg);
+  overflow-x: auto;
+}
+
+.pq-src-ln {
+  color: var(--text-3);
+  margin-right: 12px;
+}
+
+.pq-form input {
+  flex: 1;
+  min-width: 140px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  outline: none;
+}
+
+.pq-form input:focus {
+  border-color: var(--accent);
+}
+
+.pq-result span {
+  flex: 1;
+  font-size: 12.5px;
+  line-height: 1.6;
+}

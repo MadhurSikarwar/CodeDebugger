@@ -13,6 +13,7 @@ const SHORTCUTS: [string, string][] = [
   ["Shift + F9", "Edit breakpoint condition (in editor)"],
   ["Ctrl + F10", "Run to cursor line — forward or backward in time"],
   ["F5 · F10 · F11 · Shift+F11", "Continue · over · into · out (also in editor)"],
+  ["F", "Focus mode — memory view fills the window"],
   ["?", "This help"],
 ];
 
@@ -71,6 +72,8 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
         <h3>Tips</h3>
         <ul>
           <li>Click the editor gutter to set a breakpoint; right-click it to add a condition like <code>i == 3</code>.</li>
+          <li>Click a variable name in the call stack to see its full history and jump to each change.</li>
+          <li>The Predict tab quizzes you on what the program will do next — a great way to check your understanding.</li>
           <li>Watch expressions are evaluated at every step — their change history shows as ticks you can click.</li>
           <li>Numeric lists have a bar-chart toggle (▥) — great for sorting algorithms.</li>
           <li>Integer variables named like indexes (i, j, lo, hi, mid…) appear as pointers under the lists they index.</li>

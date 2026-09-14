@@ -160,6 +160,80 @@
   gap: 4px 8px;
 }
 
+.menu-mine {
+  grid-column: 1 / -1;
+  padding-bottom: 6px;
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mine-save {
+  display: flex;
+  gap: 6px;
+  padding: 2px 8px 6px;
+}
+
+.mine-save input {
+  flex: 1;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  outline: none;
+}
+
+.mine-save input:focus {
+  border-color: var(--accent);
+}
+
+.mine-save button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.mine-save button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.mine-empty {
+  padding: 0 8px 4px;
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.mine-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 8px;
+  max-height: 200px;
+  overflow: auto;
+}
+
+.mine-row {
+  display: flex;
+  align-items: center;
+}
+
+.mine-delete {
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  color: var(--text-3);
+  font-size: 15px;
+  flex-shrink: 0;
+}
+
+.mine-delete:hover {
+  color: var(--error);
+  background: var(--error-soft);
+}
+
 .menu-settings {
   right: 0;
   width: 300px;

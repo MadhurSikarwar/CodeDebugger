@@ -56,7 +56,8 @@ interface ExecutionStore {
 
   setCode(code: string): void;
   setStdin(stdin: string): void;
-  loadExample(example: Example): void;
+  /** replace the program (an example or a saved program) and record it */
+  loadExample(example: Pick<Example, "code" | "stdin" | "watches">): void;
   run(opts?: { keepStep?: boolean }): Promise<void>;
   setStep(step: number): void;
   move(motion: Motion): void;

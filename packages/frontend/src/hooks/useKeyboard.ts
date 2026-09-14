@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useExecution } from "../stores/executionStore";
+import { useHighlight } from "../stores/highlightStore";
 
 const isTyping = (el: EventTarget | null) => {
   if (!(el instanceof HTMLElement)) return false;
@@ -44,6 +45,10 @@ export function useKeyboard(onHelp: () => void) {
         case "b":
         case "B":
           if (!mod) return act(() => s.move(e.shiftKey ? "continueBack" : "continue"));
+          return;
+        case "f":
+        case "F":
+          if (!mod) return act(useHighlight.getState().toggleFocus);
           return;
         case "?":
           return act(onHelp);

@@ -9,6 +9,9 @@ import { MemoryView } from "./components/visualizer/MemoryView";
 import { ConsolePanel } from "./components/visualizer/ConsolePanel";
 import { CallTreePanel } from "./components/visualizer/CallTreePanel";
 import { VariablesPanel } from "./components/visualizer/VariablesPanel";
+import { HistoryPanel } from "./components/visualizer/HistoryPanel";
+import { PredictPanel } from "./components/visualizer/PredictPanel";
+import { useHighlight, type InspectorTab } from "./stores/highlightStore";
 import { ExecutionControls } from "./components/controls/ExecutionControls";
 import { usePlayback } from "./hooks/usePlayback";
 import { useKeyboard } from "./hooks/useKeyboard";
@@ -19,21 +22,35 @@ import "./App.css";
 
 let booted = false;
 
+const INSPECTOR_TABS: { id: InspectorTab; label: string }[] = [
+  { id: "tree", label: "Call tree" },
+  { id: "history", label: "History" },
+  { id: "watch", label: "Watches" },
+  { id: "predict", label: "Predict" },
+];
+
 function InspectorTabs() {
-  const [tab, setTab] = useState<"tree" | "watch">("tree");
+  const tab = useHighlight((s) => s.inspectorTab);
+  const setTab = useHighlight((s) => s.setInspectorTab);
+  const inspected = useHighlight((s) => s.inspected);
   const watchCount = useExecution((s) => s.watches.length);
   return (
     <div className="inspector">
       <div className="tabs">
-        <button className={`tab${tab === "tree" ? " active" : ""}`} onClick={() => setTab("tree")}>
-          Call tree
-        </button>
-        <button className={`tab${tab === "watch" ? " active" : ""}`} onClick={() => setTab("watch")}>
-          Watches
-          {watchCount > 0 && <span className="tab-count">{watchCount}</span>}
-        </button>
+        {INSPECTOR_TABS.map((t) => (
+          <button key={t.id} className={`tab${tab === t.id ? " active" : ""}`} onClick={() => setTab(t.id)}>
+            {t.label}
+            {t.id === "watch" && watchCount > 0 && <span className="tab-count">{watchCount}</span>}
+            {t.id === "history" && inspected && <span className="tab-count tab-mono">{inspected.name}</span>}
+          </button>
+        ))}
       </div>
-      <div className="inspector-body">{tab === "tree" ? <CallTreePanel /> : <VariablesPanel />}</div>
+      <div className="inspector-body">
+        {tab === "tree" && <CallTreePanel />}
+        {tab === "history" && <HistoryPanel />}
+        {tab === "watch" && <VariablesPanel />}
+        {tab === "predict" && <PredictPanel />}
+      </div>
     </div>
   );
 }
@@ -68,6 +85,7 @@ export function App() {
   const theme = useSettings((s) => s.theme);
   const narration = useSettings((s) => s.narration);
   const animations = useSettings((s) => s.animations);
+  const focusMemory = useHighlight((s) => s.focusMemory);
   const [help, setHelp] = useState(false);
   const openHelp = useCallback(() => setHelp((h) => !h), []);
 
@@ -97,7 +115,8 @@ export function App() {
     <div className="app">
       <Toolbar onHelp={openHelp} />
       <div className="app-body">
-        <SplitPane id="main" direction="horizontal" initial={0.4} min={0.22} max={0.7}>
+        {/* the editor stays mounted in focus mode so Monaco keeps its state */}
+        <SplitPane id="main" direction="horizontal" initial={0.4} min={0.22} max={0.7} collapseFirst={focusMemory}>
           <SplitPane id="left" direction="vertical" initial={0.72} min={0.3} max={0.9}>
             <CodeEditor />
             <ConsolePanel />

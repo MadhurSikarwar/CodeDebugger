@@ -5,6 +5,7 @@
  */
 import type { Step, Trace } from "@codelens/core";
 import { computeChanges } from "./diff";
+import { errorHint } from "./errorHints";
 import { nameFor, shortText } from "./values";
 
 export type Tone = "info" | "call" | "return" | "change" | "error" | "done";
@@ -127,7 +128,7 @@ export function narrate(trace: Trace, i: number, lines: string[]): Narration {
       return {
         tone: "error",
         text: `Program crashed with an uncaught \`${cur.exc?.type}\`${cur.exc?.msg ? `: ${cur.exc.msg}` : ""}`,
-        detail: `No except block handled it.`,
+        detail: errorHint(cur.exc?.type, cur.exc?.msg) ?? `No except block handled it.`,
       };
     case "finish":
       return {

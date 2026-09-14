@@ -1,6 +1,8 @@
 /** Program output (synced to the playhead) and the stdin editor. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useStepData } from "../../hooks/useStepData";
+import { errorHint } from "../../lib/errorHints";
+import { segments } from "../../lib/narrate";
 import { useExecution } from "../../stores/executionStore";
 import "./ConsolePanel.css";
 
@@ -45,6 +47,12 @@ export function ConsolePanel() {
 
   const atEnd = !!trace && index === trace.steps.length - 1;
   const showTraceback = atEnd && trace?.end.reason === "exception" && trace.end.traceback;
+  const failure = trace?.compileError
+    ? { type: trace.compileError.type, msg: trace.compileError.msg }
+    : showTraceback
+      ? step?.exc
+      : undefined;
+  const hint = failure ? errorHint(failure.type, failure.msg) : null;
 
   useEffect(() => {
     const el = bodyRef.current;
@@ -69,6 +77,10 @@ export function ConsolePanel() {
         <div className="console-body" ref={bodyRef}>
           {!trace ? (
             <div className="console-hint">Program output appears here as you step through it.</div>
+          ) : trace.compileError ? (
+            <pre className="console-traceback">
+              {trace.compileError.type} on line {trace.compileError.line}: {trace.compileError.msg}
+            </pre>
           ) : chunks.length === 0 && !showTraceback ? (
             <div className="console-hint">No output yet at this step.</div>
           ) : (
@@ -81,6 +93,14 @@ export function ConsolePanel() {
             </pre>
           )}
           {showTraceback && <pre className="console-traceback">{trace!.end.traceback}</pre>}
+          {hint && (
+            <div className="console-hint-card">
+              <span className="console-hint-icon">💡</span>
+              <span>
+                {segments(hint).map((s, i) => (s.code ? <code key={i}>{s.text}</code> : <span key={i}>{s.text}</span>))}
+              </span>
+            </div>
+          )}
         </div>
       ) : (
         <div className="console-input">

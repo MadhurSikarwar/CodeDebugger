@@ -5,6 +5,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import type { FrameMeta, FrameSnapshot, HeapKind, Step, Trace } from "@codelens/core";
 import { varKey, type StepChanges } from "../../lib/diff";
+import { useHighlight } from "../../stores/highlightStore";
 import type { StackOrder } from "../../stores/settingsStore";
 import { ValueView } from "./ValueView";
 import "./CallStackPanel.css";
@@ -110,6 +111,8 @@ function FrameCard({ frame, meta, depth, isTop, step, stepIndex, changes, inline
   const badge = eventBadge(step, isTop);
   const pushed = changes.pushedFrames.has(frame.id);
   const title = isGlobal ? "Global frame" : meta?.name ?? frame.id;
+  const inspect = useHighlight((s) => s.inspect);
+  const inspected = useHighlight((s) => s.inspected);
 
   return (
     <motion.div
@@ -164,9 +167,13 @@ function FrameCard({ frame, meta, depth, isTop, step, stepIndex, changes, inline
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.18 }}
               >
-                <span className="var-name" title={params.has(name) ? "parameter" : undefined}>
+                <button
+                  className={`var-name${inspected?.frameId === frame.id && inspected.name === name ? " var-inspected" : ""}`}
+                  title={`${params.has(name) && !isGlobal ? "Parameter. " : ""}Click for this variable's full history`}
+                  onClick={() => inspect({ frameId: frame.id, name })}
+                >
                   {name}
-                </span>
+                </button>
                 <span
                   // re-key on change so the flash animation restarts every step it changes
                   key={changed || created ? `chg-${stepIndex}` : "same"}

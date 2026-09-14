@@ -124,6 +124,10 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 button,
 input,
 textarea,
@@ -253,6 +257,13 @@ kbd {
   border-radius: 8px;
   background: var(--bg-active);
   color: var(--text-2);
+}
+
+.tab-mono {
+  font-family: var(--font-mono);
+  max-width: 90px;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ── Values (shared by memory view, watches, editor hovers) ─── */

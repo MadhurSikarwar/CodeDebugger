@@ -14,21 +14,26 @@ between them — with a debugger that steps **backwards** as easily as forwards.
 - Changed values flash, new variables and objects pop in, re-aimed pointers redraw
 - Index variables (`i`, `j`, `lo`, `hi`, `mid`…) shown as sliding pointers under the lists they index
 - Bar-chart view for numeric lists (sorting algorithms come alive)
+- Binary trees drawn as sideways trees (left subtree along the row, right subtree below); linked lists as chains
 - Closures show which call's frame they captured
+- Focus mode (`F`) lets the memory view fill the window
 
 **Time-travel debugging**
 - Step forward/back, step over/out in both directions, continue / reverse-continue to breakpoints
 - Breakpoints with conditions (`i == 3`), run-to-line forwards or backwards, stop on exceptions
 - Watch expressions evaluated at *every* step, with a clickable change history
+- Variable history: click any variable to see every value it held in that call, which line set it, a sparkline for numbers, and prev/next-change jumps
 - Timeline scrubber showing stack depth over time (recursion looks like mountains), exceptions, output, breakpoint hits
 - Playback at 0.5–32 steps/second
 
 **Editor & learning aids**
 - Monaco editor with next-line / just-ran / call-site highlights, inline variable values, return values, line execution heat
 - Plain-language narration of every step ("`fact` returns `6` — its frame will be popped")
+- **Predict mode**: pauses before a variable changes or a function returns and asks what will happen, then reveals the step and keeps score
+- Friendly explanations for common errors (`IndexError`, `NoneType`, `NameError`, `RecursionError`, missing `:` …)
 - Call tree of every invocation, revealed as execution reaches it; click a call to jump there
 - Program output synced to the playhead, stdin for `input()`, user-only tracebacks
-- 17 built-in examples, shareable links, dark/light theme
+- 17 built-in examples, your own saved programs, shareable links, dark/light theme
 
 ## Quick start
 
@@ -89,8 +94,8 @@ packages/
     components/editor/              Monaco integration
     components/visualizer/          memory view, stack, heap, arrows, call tree, console, watches
     components/controls|timeline/   transport bar and scrubber
-    lib/                            navigation, diff, heap layout, narration, examples (+ tests)
-    stores/                         execution, settings, highlight state
+    lib/                            navigation, diff, heap layout, narration, history, quiz, error hints (+ tests)
+    stores/                         execution, settings, UI, saved programs, quiz score
 server/
   codelens/adapters/python/         worker (recorder) + adapter (process management)
   codelens/api/routes.py            /api/run, /api/languages, /api/health

@@ -8,6 +8,7 @@ import type { HeapKind, Step } from "@codelens/core";
 import { useStepData } from "../../hooks/useStepData";
 import { INLINE_KINDS, layoutHeap } from "../../lib/heapLayout";
 import { useExecution } from "../../stores/executionStore";
+import { useHighlight } from "../../stores/highlightStore";
 import { useSettings } from "../../stores/settingsStore";
 import { StackColumn } from "./CallStackPanel";
 import { HeapArea, type IndexPointer } from "./HeapPanel";
@@ -51,6 +52,8 @@ export function MemoryView() {
   const error = useExecution((s) => s.error);
   const settings = useSettings();
   const contentRef = useRef<HTMLDivElement>(null);
+  const focusMemory = useHighlight((s) => s.focusMemory);
+  const toggleFocus = useHighlight((s) => s.toggleFocus);
 
   const inlineKinds = settings.showFunctionObjects ? NO_INLINE : INLINE_KINDS;
 
@@ -111,6 +114,14 @@ export function MemoryView() {
           </button>
           <button className="tool-btn" onClick={() => setZoom(zoom + 0.1)} title="Zoom in">
             +
+          </button>
+          <span className="tool-sep" />
+          <button
+            className={`tool-btn${focusMemory ? " on" : ""}`}
+            onClick={toggleFocus}
+            title={focusMemory ? "Show the editor again (F)" : "Focus mode: hide the editor (F)"}
+          >
+            {focusMemory ? "⤡ exit focus" : "⤢ focus"}
           </button>
         </div>
       </div>
