@@ -10,7 +10,9 @@ import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { Trace } from "@codelens/core";
 import { ApiError, runProgram } from "../lib/api";
-import { DEFAULT_EXAMPLE, type Example } from "../lib/examples";
+import { defaultExample, type Example } from "../lib/examples";
+import { languageSpec, type LanguageId } from "../lib/languages";
+import { setValueLanguage } from "../lib/values";
 import {
   clampStep,
   continueBackward,
@@ -38,8 +40,17 @@ export type Motion =
   | "continueBack"
   | "continue";
 
+interface Draft {
+  code: string;
+  stdin: string;
+  watches: string[];
+  breakpoints: BreakpointMap;
+}
+
 interface ExecutionStore {
-  language: string;
+  language: LanguageId;
+  /** unsaved programs of the languages not currently selected */
+  drafts: Partial<Record<LanguageId, Draft>>;
   code: string;
   stdin: string;
   watches: string[];
@@ -57,7 +68,9 @@ interface ExecutionStore {
   setCode(code: string): void;
   setStdin(stdin: string): void;
   /** replace the program (an example or a saved program) and record it */
-  loadExample(example: Pick<Example, "code" | "stdin" | "watches">): void;
+  loadExample(example: Pick<Example, "code" | "stdin" | "watches"> & { language?: string }): void;
+  /** switch language, keeping each language's code as a draft */
+  setLanguage(language: LanguageId): void;
   run(opts?: { keepStep?: boolean }): Promise<void>;
   setStep(step: number): void;
   move(motion: Motion): void;
@@ -85,8 +98,9 @@ export const useExecution = create<ExecutionStore>()(
   persist(
     (set, get) => ({
       language: "python",
-      code: DEFAULT_EXAMPLE.code,
-      stdin: DEFAULT_EXAMPLE.stdin ?? "",
+      drafts: {},
+      code: defaultExample("python").code,
+      stdin: defaultExample("python").stdin ?? "",
       watches: [],
       breakpoints: {},
 
@@ -101,8 +115,42 @@ export const useExecution = create<ExecutionStore>()(
       setCode: (code) => set({ code }),
       setStdin: (stdin) => set({ stdin }),
 
+      setLanguage: (language) => {
+        const s = get();
+        if (language === s.language) return;
+        inflight?.abort();
+        const current: Draft = { code: s.code, stdin: s.stdin, watches: s.watches, breakpoints: s.breakpoints };
+        const example = defaultExample(language);
+        const next: Draft = s.drafts[language] ?? {
+          code: example.code,
+          stdin: example.stdin ?? "",
+          watches: example.watches ?? [],
+          breakpoints: {},
+        };
+        set({
+          language,
+          drafts: { ...s.drafts, [s.language]: current },
+          ...next,
+          trace: null,
+          tracedWith: null,
+          step: 0,
+          status: "idle",
+          error: null,
+          playing: false,
+        });
+        void get().run();
+      },
+
       loadExample: (example) => {
         inflight?.abort();
+        const s = get();
+        const language = (example.language as LanguageId | undefined) ?? s.language;
+        if (language !== s.language) {
+          set({
+            language,
+            drafts: { ...s.drafts, [s.language]: { code: s.code, stdin: s.stdin, watches: s.watches, breakpoints: s.breakpoints } },
+          });
+        }
         set({
           code: example.code,
           stdin: example.stdin ?? "",
@@ -132,7 +180,7 @@ export const useExecution = create<ExecutionStore>()(
               stdin,
               watches,
               maxSteps: useSettings.getState().maxSteps,
-              timeoutSec: 10,
+              timeoutSec: languageSpec(language).timeoutSec,
               breakpoints: Object.entries(breakpoints)
                 .filter(([, bp]) => bp.enabled && bp.condition)
                 .map(([line, bp]) => ({ line: Number(line), condition: bp.condition })),
@@ -140,6 +188,7 @@ export const useExecution = create<ExecutionStore>()(
             controller.signal,
           );
           if (inflight !== controller) return;
+          setValueLanguage(trace.language);
           set({
             trace,
             tracedWith: { code, stdin },
@@ -237,6 +286,7 @@ export const useExecution = create<ExecutionStore>()(
     {
       name: "codelens.program.v1",
       partialize: (s) => ({
+        drafts: s.drafts,
         code: s.code,
         stdin: s.stdin,
         watches: s.watches,

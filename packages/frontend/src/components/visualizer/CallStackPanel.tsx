@@ -110,7 +110,7 @@ function FrameCard({ frame, meta, depth, isTop, step, stepIndex, changes, inline
   const params = new Set(meta?.args.map(([n]) => n));
   const badge = eventBadge(step, isTop);
   const pushed = changes.pushedFrames.has(frame.id);
-  const title = isGlobal ? "Global frame" : meta?.name ?? frame.id;
+  const title = meta?.name ?? (isGlobal ? "Global frame" : frame.id);
   const inspect = useHighlight((s) => s.inspect);
   const inspected = useHighlight((s) => s.inspected);
 

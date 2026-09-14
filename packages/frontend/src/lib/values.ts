@@ -1,4 +1,5 @@
 import type { HeapObject, Step, Value } from "@codelens/core";
+import { LANGUAGES, languageSpec, type LanguageId, type LanguageSpec } from "./languages";
 
 export function valuesEqual(a: Value | undefined, b: Value | undefined): boolean {
   if (a === b) return true;
@@ -17,23 +18,43 @@ export function valuesEqual(a: Value | undefined, b: Value | undefined): boolean
   }
 }
 
+// Values are spelled the way the traced language spells them (None vs null, 'a' vs "a").
+// The active trace's language is set once per recording (see executionStore).
+let syntax: LanguageSpec["syntax"] = LANGUAGES.python.syntax;
+let activeLanguage: LanguageId = "python";
+
+export function setValueLanguage(language: string | undefined): void {
+  const spec = languageSpec(language);
+  syntax = spec.syntax;
+  activeLanguage = spec.id;
+}
+
+export function valueLanguage(): LanguageId {
+  return activeLanguage;
+}
+
 export function primText(v: Value): string {
   switch (v.k) {
     case "none":
-      return "None";
+      return syntax.none;
     case "bool":
-      return v.v ? "True" : "False";
+      return v.v ? syntax.bools[1] : syntax.bools[0];
     case "int":
       return String(v.v);
     case "float":
       return v.r;
     case "str":
-      return pyStr(v.v) + (v.cut ? "…" : "");
+      return (syntax.quote === "'" ? pyStr(v.v) : cStr(v.v)) + (v.cut ? "…" : "");
     case "prim":
       return v.r;
     case "ref":
       return `#${v.id}`;
   }
+}
+
+/** Double-quoted string literal (JavaScript, Java, C). */
+export function cStr(s: string): string {
+  return JSON.stringify(s);
 }
 
 /** Python-style single-quoted string literal. */
@@ -104,7 +125,7 @@ export function describeObject(obj: HeapObject): string {
 export function kindLabel(obj: HeapObject): string {
   switch (obj.kind) {
     case "instance":
-      return `${obj.type} instance`;
+      return activeLanguage === "python" ? `${obj.type} instance` : obj.type;
     case "class":
       return "class";
     case "function":

@@ -1,6 +1,6 @@
 /**
- * Beginner-friendly explanations for common Python exceptions.
- * Hints use `backticks` for code spans, like narration text.
+ * Beginner-friendly explanations for common runtime and compile errors, per
+ * language. Hints use `backticks` for code spans, like narration text.
  */
 
 interface Rule {
@@ -9,7 +9,7 @@ interface Rule {
   hint: (m: RegExpMatchArray | null) => string;
 }
 
-const RULES: Rule[] = [
+const PYTHON: Rule[] = [
   {
     type: /^IndexError$/,
     message: /out of range/,
@@ -141,9 +141,157 @@ const RULES: Rule[] = [
   },
 ];
 
-export function errorHint(type: string | undefined, message: string | undefined): string | null {
+const JAVASCRIPT: Rule[] = [
+  {
+    type: /^TypeError$/,
+    message: /Cannot read properties of (undefined|null) \(reading '([^']+)'\)/,
+    hint: (m) =>
+      `You read \`.${m?.[2]}\` from a value that is \`${m?.[1]}\`. Check that the variable was assigned, that a function actually \`return\`ed something, or that an array index exists.`,
+  },
+  {
+    type: /^TypeError$/,
+    message: /Cannot set properties of (undefined|null)/,
+    hint: () => "You assigned a property on `undefined`/`null`. Create the object first (e.g. `obj = {}`) before setting fields on it.",
+  },
+  {
+    type: /^TypeError$/,
+    message: /is not a function/,
+    hint: () => "Something that isn't a function was called with `()`. Check the name's spelling and whether the method exists on that type.",
+  },
+  {
+    type: /^TypeError$/,
+    message: /Assignment to constant variable/,
+    hint: () => "A `const` can't be reassigned. Use `let` if the value needs to change (changing the contents of a `const` array or object is fine).",
+  },
+  {
+    type: /^TypeError$/,
+    message: /is not iterable/,
+    hint: () => "`for…of` and spread only work on iterables (arrays, strings, Maps, Sets). Did you mean `Object.entries(obj)`?",
+  },
+  {
+    type: /^ReferenceError$/,
+    message: /Cannot access '([^']+)' before initialization/,
+    hint: (m) => `\`${m?.[1]}\` is declared with \`let\`/\`const\` further down; it can't be used before that line runs (the "temporal dead zone").`,
+  },
+  {
+    type: /^ReferenceError$/,
+    message: /([\w$]+) is not defined/,
+    hint: (m) => `\`${m?.[1]}\` doesn't exist here. Check the spelling, and whether it was declared inside another function or block.`,
+  },
+  {
+    type: /^RangeError$/,
+    message: /Maximum call stack size exceeded/,
+    hint: () => "A function kept calling itself without stopping. Make sure recursion has a base case that is always reached.",
+  },
+  {
+    type: /^SyntaxError$/,
+    hint: () => "The code isn't valid syntax here — look for a missing bracket, comma or quote on the highlighted line or just before it.",
+  },
+];
+
+const JAVA: Rule[] = [
+  {
+    type: /^NullPointerException$/,
+    hint: () =>
+      "A variable holding `null` was used as if it pointed to an object. Make sure the object was created with `new` (or returned by a method) before calling methods or reading fields on it.",
+  },
+  {
+    type: /IndexOutOfBoundsException$/,
+    hint: () => "An index is outside the valid range. Arrays of length `n` have indexes `0` to `n - 1` — check loop conditions like `i <= arr.length` (should be `<`).",
+  },
+  {
+    type: /^ArithmeticException$/,
+    hint: () => "Integer division by zero. Check the divisor before dividing.",
+  },
+  {
+    type: /^ClassCastException$/,
+    hint: () => "An object was cast to a type it isn't. Check with `instanceof` before casting.",
+  },
+  {
+    type: /^NumberFormatException$/,
+    hint: () => "`Integer.parseInt` (or similar) got text that isn't a number. Trim spaces and validate the input first.",
+  },
+  {
+    type: /^(InputMismatchException|NoSuchElementException)$/,
+    hint: () => "`Scanner` couldn't read what the program asked for. Check the Input tab: every `nextInt()` / `nextLine()` needs matching input.",
+  },
+  {
+    type: /^StackOverflowError$/,
+    hint: () => "A method kept calling itself without stopping. Make sure the recursion has a base case that is always reached.",
+  },
+  {
+    type: /^ConcurrentModificationException$/,
+    hint: () => "A collection was modified while a for-each loop was iterating over it. Use an `Iterator` and `iterator.remove()`, or apply the changes after the loop.",
+  },
+  {
+    type: /^CompileError$/,
+    message: /cannot find symbol/,
+    hint: () => "The compiler doesn't know that name. Check spelling and capitalisation, imports (e.g. `import java.util.*;`), and that the variable is declared in this scope.",
+  },
+  {
+    type: /^CompileError$/,
+    message: /';' expected/,
+    hint: () => "Java statements end with `;`.",
+  },
+  {
+    type: /^CompileError$/,
+    message: /incompatible types/,
+    hint: () => "The value's type doesn't match the variable's type. Convert explicitly (e.g. `(int) x`, `String.valueOf(n)`).",
+  },
+  {
+    type: /^CompileError$/,
+    message: /missing return statement/,
+    hint: () => "Every path through a non-`void` method must `return` a value — including after loops and in every `if`/`else` branch.",
+  },
+];
+
+const C_FAMILY: Rule[] = [
+  {
+    type: /^SIGSEGV$/,
+    hint: () =>
+      "The program touched memory it doesn't own. Common causes: dereferencing `NULL` or an uninitialised pointer, using memory after `free`/`delete`, an array index out of bounds, or unbounded recursion. Step back to find the invalid pointer.",
+  },
+  {
+    type: /^SIGFPE$/,
+    hint: () => "Integer division (or `%`) by zero. Check the divisor before dividing.",
+  },
+  {
+    type: /^SIGABRT$/,
+    hint: () => "The program aborted — often a failed `assert`, a double `free`, or an uncaught C++ exception.",
+  },
+  {
+    type: /(runtime_error|logic_error|out_of_range|invalid_argument|bad_alloc|length_error|exception)$/,
+    hint: () => "An exception was thrown and no `catch` handled it, so the program was terminated. Wrap the call in `try { … } catch (const std::exception &e) { … }`.",
+  },
+  {
+    type: /^CompileError$/,
+    message: /expected ';'/,
+    hint: () => "Statements end with `;`. The compiler often points at the line just after the one missing it.",
+  },
+  {
+    type: /^CompileError$/,
+    message: /undeclared|was not declared/,
+    hint: () => "That name isn't declared here. Check spelling, the `#include` it needs (e.g. `<stdio.h>`, `<string>`), and that it's declared before use.",
+  },
+  {
+    type: /^CompileError$/,
+    message: /implicit declaration of function/,
+    hint: () => "The function is used before it's declared. Add the right `#include` or a prototype above `main`.",
+  },
+];
+
+const RULES: Record<string, Rule[]> = {
+  python: PYTHON,
+  javascript: JAVASCRIPT,
+  typescript: JAVASCRIPT,
+  java: JAVA,
+  c: C_FAMILY,
+  cpp: C_FAMILY,
+};
+
+export function errorHint(type: string | undefined, message: string | undefined, language = "python"): string | null {
   if (!type) return null;
-  for (const rule of RULES) {
+  for (const rule of RULES[language] ?? PYTHON) {
     if (!rule.type.test(type)) continue;
     if (rule.message) {
       const m = (message ?? "").match(rule.message);

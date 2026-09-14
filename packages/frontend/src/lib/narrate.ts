@@ -6,6 +6,7 @@
 import type { Step, Trace } from "@codelens/core";
 import { computeChanges } from "./diff";
 import { errorHint } from "./errorHints";
+import { languageSpec } from "./languages";
 import { nameFor, shortText } from "./values";
 
 export type Tone = "info" | "call" | "return" | "change" | "error" | "done";
@@ -103,11 +104,14 @@ export function narrate(trace: Trace, i: number, lines: string[]): Narration {
     }
     case "return": {
       const ret = top.ret ? shortText(top.ret, cur.heap, 40) : "None";
+      const isVoid = top.ret?.k === "prim" && top.ret.type === "void";
       return {
         tone: "return",
         text: meta?.kind === "class"
-          ? `Class body finished — \`${meta.name.replace(/^class /, "")}\` is ready.`
-          : `\`${meta?.name ?? "function"}\` returns \`${ret}\` — its frame will be popped.`,
+          ? `${meta.name.startsWith("static init") ? "Static initialisation" : "Class body"} finished — \`${meta.name.replace(/^(class |static init )/, "")}\` is ready.`
+          : isVoid
+            ? `\`${meta?.name ?? "function"}\` finishes (no return value) — its frame will be popped.`
+            : `\`${meta?.name ?? "function"}\` returns \`${ret}\` — its frame will be popped.`,
         detail: `Line ${cur.line}: ${codeLine(lines, cur.line)}`,
       };
     }
@@ -122,13 +126,17 @@ export function narrate(trace: Trace, i: number, lines: string[]): Narration {
       return {
         tone: "error",
         text: `\`${cur.exc?.type}\` raised${cur.exc?.msg ? `: ${cur.exc.msg}` : ""}`,
-        detail: `in ${meta?.name ?? "the program"} on line ${cur.line} — Python looks for a matching except block`,
+        detail:
+          `in ${meta?.name ?? "the program"} on line ${cur.line}` +
+          (languageSpec(trace.language).id === "c" ? "" : ` — the runtime looks for a matching ${languageSpec(trace.language).words.handler} block`),
       };
     case "uncaught":
       return {
         tone: "error",
         text: `Program crashed with an uncaught \`${cur.exc?.type}\`${cur.exc?.msg ? `: ${cur.exc.msg}` : ""}`,
-        detail: errorHint(cur.exc?.type, cur.exc?.msg) ?? `No except block handled it.`,
+        detail:
+          errorHint(cur.exc?.type, cur.exc?.msg, trace.language) ??
+          (trace.language === "c" ? "The program was stopped by the operating system." : `No ${languageSpec(trace.language).words.handler} block handled it.`),
       };
     case "finish":
       return {

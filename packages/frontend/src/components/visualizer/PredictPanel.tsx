@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from "react";
 import { checkAnswer, nextQuestion, type Question } from "../../lib/quiz";
 import { segments } from "../../lib/narrate";
+import { primText } from "../../lib/values";
 import { useStepData } from "../../hooks/useStepData";
 import { useExecution } from "../../stores/executionStore";
 import { useQuiz } from "../../stores/quizStore";
@@ -98,8 +99,9 @@ export function PredictPanel() {
           ) : (
             <p>
               Test your mental model. CodeLens pauses just before a variable changes or a function returns and asks
-              what will happen. Answer like Python would print it: <code>42</code>, <code>'hi'</code>,{" "}
-              <code>[1, 2, 3]</code>, <code>True</code>.
+              what will happen. Answer the way the language writes values: <code>42</code>,{" "}
+              <code>{primText({ k: "str", v: "hi" })}</code>, <code>[1, 2, 3]</code>,{" "}
+              <code>{primText({ k: "bool", v: true })}</code>.
             </p>
           )}
           <div className="pq-actions">

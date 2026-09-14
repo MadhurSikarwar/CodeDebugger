@@ -220,4 +220,7 @@ export interface LanguageInfo {
   monaco: string;
   extension: string;
   features: string[];
+  /** false when the server lacks the toolchain (compiler, runtime, debugger) */
+  available: boolean;
+  reason?: string | null;
 }

@@ -3,6 +3,7 @@
 interface Shared {
   code: string;
   stdin?: string;
+  language?: string;
 }
 
 const toBase64Url = (bytes: Uint8Array) =>

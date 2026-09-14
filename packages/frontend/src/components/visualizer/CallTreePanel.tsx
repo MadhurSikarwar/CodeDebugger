@@ -79,7 +79,12 @@ export function CallTreePanel() {
             <AnimatePresence initial={false}>
               {visible.map((n) => {
                 const status = callStatus(n.meta, n.id, index, topId);
-                const label = n.meta.kind === "class" ? n.meta.name : `${n.meta.fn === "<lambda>" ? "λ" : n.meta.fn}(${n.meta.args.filter(([a]) => a !== "self").map(([, v]) => v).join(", ")})`;
+                const fnLabel =
+                  n.meta.fn === "<lambda>" ? "λ" : n.meta.fn.startsWith("<") || n.meta.fn === "constructor" ? n.meta.name : n.meta.fn;
+                const label =
+                  n.meta.kind === "class"
+                    ? n.meta.name
+                    : `${fnLabel}(${n.meta.args.filter(([a]) => a !== "self" && a !== "this").map(([, v]) => v).join(", ")})`;
                 const result =
                   status === "done" ? `→ ${n.meta.ret ?? "None"}` : status === "failed" ? "✖ raised" : status === "future" ? "" : onStack.has(n.id) ? "running…" : "";
                 return (

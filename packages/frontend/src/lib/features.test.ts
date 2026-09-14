@@ -4,6 +4,9 @@ import type { HeapObject, Step, Trace, Value } from "@codelens/core";
 import recursionJson from "./__fixtures__/recursion.json";
 import pointersJson from "./__fixtures__/pointers.json";
 import { errorHint } from "./errorHints";
+import { defaultExample, EXAMPLES } from "./examples";
+import { LANGUAGE_ORDER } from "./languages";
+import { primText, setValueLanguage } from "./values";
 import { INLINE_KINDS, layoutHeap } from "./heapLayout";
 import { currentEntryIndex, variableHistory } from "./history";
 import { checkAnswer, nextQuestion, normalizeAnswer, type Question } from "./quiz";
@@ -97,6 +100,41 @@ describe("error hints", () => {
     expect(errorHint("SyntaxError", "something odd")).toBeNull();
     expect(errorHint("MyCustomError", "boom")).toBeNull();
     expect(errorHint(undefined, undefined)).toBeNull();
+  });
+});
+
+describe("languages", () => {
+  it("spells values the way each language does", () => {
+    try {
+      setValueLanguage("javascript");
+      expect(primText({ k: "none" })).toBe("null");
+      expect(primText({ k: "bool", v: true })).toBe("true");
+      expect(primText({ k: "str", v: "it's" })).toBe('"it\'s"');
+      setValueLanguage("cpp");
+      expect(primText({ k: "none" })).toBe("nullptr");
+      setValueLanguage("c");
+      expect(primText({ k: "none" })).toBe("NULL");
+      setValueLanguage("python");
+      expect(primText({ k: "bool", v: false })).toBe("False");
+    } finally {
+      setValueLanguage("python");
+    }
+  });
+
+  it("picks error hints per language", () => {
+    expect(errorHint("NullPointerException", "", "java")).toContain("`null`");
+    expect(errorHint("TypeError", "Cannot read properties of undefined (reading 'x')", "javascript")).toContain("`.x`");
+    expect(errorHint("SIGSEGV", "Segmentation fault", "c")).toContain("`NULL`");
+    expect(errorHint("std::invalid_argument", "", "cpp")).toContain("catch");
+    // Python rules don't leak into other languages
+    expect(errorHint("IndexError", "list index out of range", "java")).toBeNull();
+  });
+
+  it("has examples for every language, each with a default", () => {
+    for (const id of LANGUAGE_ORDER) {
+      expect(EXAMPLES.filter((e) => e.language === id).length).toBeGreaterThanOrEqual(4);
+      expect(defaultExample(id).language).toBe(id);
+    }
   });
 });
 

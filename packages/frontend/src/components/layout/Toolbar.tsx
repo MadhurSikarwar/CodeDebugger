@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from "react";
+import type { LanguageInfo } from "@codelens/core";
+import { fetchLanguages } from "../../lib/api";
 import { EXAMPLES, type Example } from "../../lib/examples";
+import { LANGUAGE_ORDER, LANGUAGES, languageSpec, type LanguageId } from "../../lib/languages";
 import { shareUrl } from "../../lib/share";
 import { isStale, useExecution } from "../../stores/executionStore";
 import { useLibrary, type SavedProgram } from "../../stores/libraryStore";
@@ -37,8 +40,8 @@ function MyPrograms({ onLoad }: { onLoad: (p: SavedProgram) => void }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!name.trim()) return;
-          const { code, stdin, watches } = useExecution.getState();
-          const overwrote = save({ name, code, stdin, watches });
+          const { code, stdin, watches, language } = useExecution.getState();
+          const overwrote = save({ name, code, stdin, watches, language });
           showToast(overwrote ? `Updated “${name.trim()}”` : `Saved “${name.trim()}”`);
           setName("");
         }}
@@ -57,7 +60,7 @@ function MyPrograms({ onLoad }: { onLoad: (p: SavedProgram) => void }) {
               <button className="menu-item" onClick={() => onLoad(p)}>
                 <span className="menu-item-title">{p.name}</span>
                 <span className="menu-item-sub">
-                  {p.code.split("\n").length} lines · {new Date(p.updatedAt).toLocaleString()}
+                  {languageSpec(p.language).label} · {p.code.split("\n").length} lines · {new Date(p.updatedAt).toLocaleString()}
                 </span>
               </button>
               <button
@@ -78,13 +81,14 @@ function MyPrograms({ onLoad }: { onLoad: (p: SavedProgram) => void }) {
 function ProgramsMenu() {
   const [open, setOpen] = useState(false);
   const loadExample = useExecution((s) => s.loadExample);
+  const language = useExecution((s) => s.language);
   const ref = useDismiss(open, () => setOpen(false));
-  const groups = EXAMPLES.reduce<Record<string, Example[]>>((acc, e) => {
+  const groups = EXAMPLES.filter((e) => e.language === language).reduce<Record<string, Example[]>>((acc, e) => {
     (acc[e.category] ??= []).push(e);
     return acc;
   }, {});
 
-  const load = (p: Pick<Example, "code" | "stdin" | "watches">) => {
+  const load = (p: Pick<Example, "code" | "stdin" | "watches"> & { language?: string }) => {
     const current = useExecution.getState().code;
     const known =
       current.trim() === "" ||
@@ -114,6 +118,61 @@ function ProgramsMenu() {
               ))}
             </div>
           ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function LanguagePicker() {
+  const language = useExecution((s) => s.language);
+  const setLanguage = useExecution((s) => s.setLanguage);
+  const [open, setOpen] = useState(false);
+  const [infos, setInfos] = useState<Record<string, LanguageInfo>>({});
+  const ref = useDismiss(open, () => setOpen(false));
+
+  useEffect(() => {
+    fetchLanguages()
+      .then((list) => setInfos(Object.fromEntries(list.map((l) => [l.id, l]))))
+      .catch(() => setInfos({}));
+  }, []);
+
+  const current = infos[language];
+  return (
+    <div className="menu-wrap" ref={ref}>
+      <button className={`lang-btn${open ? " on" : ""}`} onClick={() => setOpen(!open)} title="Programming language">
+        <span className={`lang-dot lang-${language}`} />
+        {LANGUAGES[language].label}
+        {current?.version && <span className="lang-version">{current.version}</span>}
+        <span className="caret">▾</span>
+      </button>
+      {open && (
+        <div className="menu menu-languages">
+          <div className="menu-group-title">Language</div>
+          {LANGUAGE_ORDER.map((id) => {
+            const info = infos[id];
+            const unavailable = info && !info.available;
+            return (
+              <button
+                key={id}
+                className={`menu-item lang-item${id === language ? " current" : ""}`}
+                onClick={() => {
+                  setLanguage(id as LanguageId);
+                  setOpen(false);
+                }}
+                title={unavailable ? info.reason ?? "" : undefined}
+              >
+                <span className="menu-item-title">
+                  <span className={`lang-dot lang-${id}`} />
+                  {LANGUAGES[id].label}
+                  {id === language && <span className="lang-check">✓</span>}
+                </span>
+                <span className={`menu-item-sub${unavailable ? " lang-missing" : ""}`}>
+                  {unavailable ? `Not available: ${info.reason}` : info?.version || "…"}
+                </span>
+              </button>
+            );
+          })}
         </div>
       )}
     </div>
@@ -192,7 +251,7 @@ export function Toolbar({ onHelp }: { onHelp: () => void }) {
 
   const share = async () => {
     const { code, stdin } = useExecution.getState();
-    const url = await shareUrl({ code, stdin });
+    const url = await shareUrl({ code, stdin, language: useExecution.getState().language });
     try {
       await navigator.clipboard.writeText(url);
       showToast("Share link copied to clipboard");
@@ -216,8 +275,9 @@ export function Toolbar({ onHelp }: { onHelp: () => void }) {
           <circle cx="29" cy="20" r="2.4" fill="var(--ptr)" />
         </svg>
         <span className="brand-name">CodeLens</span>
-        <span className="brand-lang">Python 3</span>
       </div>
+
+      <LanguagePicker />
 
       <ProgramsMenu />
 

@@ -234,6 +234,84 @@
   background: var(--error-soft);
 }
 
+.lang-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--bg-raised);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.lang-btn:hover,
+.lang-btn.on {
+  border-color: var(--border-strong);
+  background: var(--bg-hover);
+}
+
+.lang-version {
+  font-size: 10.5px;
+  font-weight: 500;
+  color: var(--text-3);
+}
+
+.lang-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+
+.lang-python {
+  background: #3776ab;
+  box-shadow: inset -4px -4px 0 #ffd43b;
+}
+.lang-javascript {
+  background: #f7df1e;
+}
+.lang-typescript {
+  background: #3178c6;
+}
+.lang-java {
+  background: #e76f00;
+}
+.lang-c {
+  background: #a8b9cc;
+}
+.lang-cpp {
+  background: #00599c;
+}
+
+.menu-languages {
+  left: 0;
+  width: 320px;
+}
+
+.lang-item .menu-item-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.lang-item.current {
+  background: var(--accent-soft);
+}
+
+.lang-check {
+  margin-left: auto;
+  color: var(--accent);
+}
+
+.lang-missing {
+  color: var(--change);
+}
+
 .menu-settings {
   right: 0;
   width: 300px;

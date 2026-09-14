@@ -36,7 +36,7 @@ export function HelpDialog({ onClose }: { onClose: () => void }) {
           </button>
         </div>
         <p>
-          When you press <b>Run</b>, your program executes once in a separate Python process while CodeLens records a
+          When you press <b>Run</b>, your program is compiled if needed and executes once in a separate process while CodeLens records a
           snapshot of its memory at every step. Everything you see afterwards — stepping, rewinding, playing — is
           <b> time travel</b> through that recording, so you can go backwards as easily as forwards.
         </p>

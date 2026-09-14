@@ -8,6 +8,7 @@ import MonacoEditor from "@monaco-editor/react";
 import type { editor as MonacoNS } from "monaco-editor";
 import type { Trace } from "@codelens/core";
 import { errorHint } from "../../lib/errorHints";
+import { languageSpec } from "../../lib/languages";
 import { monaco } from "../../lib/monaco";
 import { lineHitCounts } from "../../lib/navigation";
 import { shortText } from "../../lib/values";
@@ -43,12 +44,6 @@ const OPTIONS: MonacoNS.IStandaloneEditorConstructionOptions = {
   wordBasedSuggestions: "currentDocument",
 };
 
-const KEYWORDS = new Set(
-  "False None True and as assert async await break class continue def del elif else except finally for from global if import in is lambda nonlocal not or pass raise return try while with yield print len range self".split(
-    " ",
-  ),
-);
-
 /** Lines of the top frame's function that already ran in this invocation. */
 function executedLinesInFrame(trace: Trace, index: number): Set<number> {
   const steps = trace.steps;
@@ -67,6 +62,8 @@ export function CodeEditor() {
   const code = useExecution((s) => s.code);
   const setCode = useExecution((s) => s.setCode);
   const breakpoints = useExecution((s) => s.breakpoints);
+  const language = useExecution((s) => s.language);
+  const spec = languageSpec(language);
   const { trace, index, step, prev, stale } = useStepData();
   const theme = useSettings((s) => s.theme);
   const inlineValues = useSettings((s) => s.inlineValues);
@@ -84,7 +81,7 @@ export function CodeEditor() {
     const decos: Decoration[] = [];
     const top = step.stack[step.stack.length - 1];
     const errorish = step.ev === "exception" || step.ev === "uncaught";
-    const hint = errorish ? errorHint(step.exc?.type, step.exc?.msg) : null;
+    const hint = errorish ? errorHint(step.exc?.type, step.exc?.msg, trace.language) : null;
 
     // call sites of every waiting frame
     for (const f of step.stack.slice(0, -1)) {
@@ -135,12 +132,14 @@ export function CodeEditor() {
         lines.add(step.line);
         for (const ln of lines) {
           if (ln < 1 || ln > model.getLineCount()) continue;
-          const text = model.getLineContent(ln).replace(/#.*$/, "");
+          const raw = model.getLineContent(ln);
+          const cut = raw.indexOf(spec.comment);
+          const text = cut >= 0 ? raw.slice(0, cut) : raw;
           const seen = new Set<string>();
           const parts: string[] = [];
           for (const m of text.matchAll(/[A-Za-z_][A-Za-z0-9_]*/g)) {
             const name = m[0];
-            if (seen.has(name) || KEYWORDS.has(name) || !vars.has(name)) continue;
+            if (seen.has(name) || spec.keywords.has(name) || !vars.has(name)) continue;
             // skip attribute names like obj.attr
             if (m.index! > 0 && text[m.index! - 1] === ".") continue;
             seen.add(name);
@@ -304,7 +303,8 @@ export function CodeEditor() {
     <div className={`code-editor${stale && trace ? " code-editor-stale" : ""}`}>
       <MonacoEditor
         height="100%"
-        language="python"
+        language={spec.monaco}
+        path={spec.fileName}
         value={code}
         onChange={(v) => setCode(v ?? "")}
         theme={theme === "light" ? "codelens-light" : "codelens-dark"}

@@ -8,6 +8,9 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    env:
+      # the C/C++ gdb tracer has so far only been verified with MinGW gdb on Windows
+      CODELENS_SKIP_NATIVE: "1"
     steps:
       - uses: actions/checkout@v4
 
@@ -22,6 +25,11 @@ jobs:
           cache: pip
           cache-dependency-path: server/requirements-dev.txt
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
       - name: Install dependencies
         run: |
           npm ci
@@ -30,7 +38,7 @@ jobs:
       - name: Type-check
         run: npm run typecheck
 
-      - name: Tests (vitest + pytest)
+      - name: Tests (vitest + pytest for Python, JavaScript, TypeScript, Java)
         run: npm test
 
       - name: Production build

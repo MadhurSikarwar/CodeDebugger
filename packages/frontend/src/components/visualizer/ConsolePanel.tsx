@@ -6,6 +6,15 @@ import { segments } from "../../lib/narrate";
 import { useExecution } from "../../stores/executionStore";
 import "./ConsolePanel.css";
 
+const INPUT_HINTS: Record<string, string> = {
+  python: "Each input() call reads the next line.",
+  javascript: "prompt() and readline read the next line.",
+  typescript: "prompt() and readline read the next line.",
+  java: "Scanner / BufferedReader on System.in read from here.",
+  c: "scanf / fgets / getchar read from here.",
+  cpp: "cin / getline read from here.",
+};
+
 interface Chunk {
   text: string;
   err: boolean;
@@ -17,6 +26,7 @@ export function ConsolePanel() {
   const { trace, step, prev, index } = useStepData();
   const stdin = useExecution((s) => s.stdin);
   const setStdin = useExecution((s) => s.setStdin);
+  const language = useExecution((s) => s.language);
   const bodyRef = useRef<HTMLDivElement>(null);
 
   const upto = step?.out ?? 0;
@@ -52,7 +62,7 @@ export function ConsolePanel() {
     : showTraceback
       ? step?.exc
       : undefined;
-  const hint = failure ? errorHint(failure.type, failure.msg) : null;
+  const hint = failure ? errorHint(failure.type, failure.msg, trace?.language) : null;
 
   useEffect(() => {
     const el = bodyRef.current;
@@ -105,7 +115,7 @@ export function ConsolePanel() {
       ) : (
         <div className="console-input">
           <div className="console-hint">
-            Each <code>input()</code> call reads the next line. Re-run after editing.
+            {INPUT_HINTS[language] ?? "Each read of standard input takes the next line."} Re-run after editing.
           </div>
           <textarea
             spellCheck={false}

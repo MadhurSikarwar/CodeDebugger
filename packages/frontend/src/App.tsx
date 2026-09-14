@@ -16,6 +16,7 @@ import { ExecutionControls } from "./components/controls/ExecutionControls";
 import { usePlayback } from "./hooks/usePlayback";
 import { useKeyboard } from "./hooks/useKeyboard";
 import { decodeShare } from "./lib/share";
+import type { LanguageId } from "./lib/languages";
 import { useExecution } from "./stores/executionStore";
 import { useSettings } from "./stores/settingsStore";
 import "./App.css";
@@ -104,6 +105,9 @@ export function App() {
     void (async () => {
       const shared = window.location.hash ? await decodeShare(window.location.hash) : null;
       if (shared) {
+        if (shared.language && shared.language !== useExecution.getState().language) {
+          useExecution.getState().setLanguage(shared.language as LanguageId);
+        }
         useExecution.setState({ code: shared.code, stdin: shared.stdin ?? "", watches: [], breakpoints: {} });
         window.history.replaceState(null, "", window.location.pathname);
       }

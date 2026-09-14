@@ -45,7 +45,7 @@ export function NarrationBar() {
   } else if (trace?.compileError) {
     tone = "error";
     body = segments(`\`${trace.compileError.type}\` on line ${trace.compileError.line}: ${trace.compileError.msg}`);
-    detail = errorHint(trace.compileError.type, trace.compileError.msg) ?? "Fix the highlighted line and run again.";
+    detail = errorHint(trace.compileError.type, trace.compileError.msg, trace.language) ?? "Fix the highlighted line and run again.";
   } else if (endNote) {
     tone = END_NOTES[endNote.reason] as "warn";
     body = [{ code: false, text: endNote.message ?? endNote.reason }];

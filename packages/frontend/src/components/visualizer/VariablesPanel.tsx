@@ -7,6 +7,7 @@ import { useMemo, useState } from "react";
 import type { WatchResult } from "@codelens/core";
 import { useStepData } from "../../hooks/useStepData";
 import { useExecution } from "../../stores/executionStore";
+import { languageSpec } from "../../lib/languages";
 import { shortText, valuesEqual } from "../../lib/values";
 import "./VariablesPanel.css";
 
@@ -16,6 +17,15 @@ const sameResult = (a?: WatchResult, b?: WatchResult) => {
   return valuesEqual(a.val, b.val);
 };
 
+const WATCH_EXAMPLES: Record<string, string> = {
+  python: "Add watch expression, e.g. len(stack) or node.next.value",
+  javascript: "Add watch expression, e.g. stack.length or node.next?.value",
+  typescript: "Add watch expression, e.g. stack.length or node.next?.value",
+  java: "",
+  c: "Add watch expression, e.g. arr[i] or head->next->value",
+  cpp: "Add watch expression, e.g. v.size() or head->next->value",
+};
+
 export function VariablesPanel() {
   const { trace, index, step, prev } = useStepData();
   const watches = useExecution((s) => s.watches);
@@ -23,6 +33,7 @@ export function VariablesPanel() {
   const removeWatch = useExecution((s) => s.removeWatch);
   const setStep = useExecution((s) => s.setStep);
   const status = useExecution((s) => s.status);
+  const spec = languageSpec(useExecution((s) => s.language));
   const [draft, setDraft] = useState("");
 
   // the trace's watch list may lag the store while a re-run is in flight
@@ -41,6 +52,18 @@ export function VariablesPanel() {
     return map;
   }, [trace, traced]);
 
+  if (!spec.watches) {
+    return (
+      <div className="watches">
+        <div className="watch-empty">
+          Watch expressions aren’t available for {spec.label}: its debugger interface can read variables but can’t
+          evaluate arbitrary expressions. Click any variable name in the call stack to follow its value over time
+          instead (History tab).
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="watches">
       <form
@@ -55,7 +78,7 @@ export function VariablesPanel() {
           spellCheck={false}
           value={draft}
           onChange={(e) => setDraft(e.target.value)}
-          placeholder="Add watch expression, e.g. len(stack) or node.next.value"
+          placeholder={WATCH_EXAMPLES[spec.id]}
         />
         <button type="submit" disabled={!draft.trim()}>
           Watch

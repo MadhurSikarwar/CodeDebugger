@@ -4,6 +4,7 @@ import { persist } from "zustand/middleware";
 
 export interface SavedProgram {
   name: string;
+  language?: string;
   code: string;
   stdin: string;
   watches: string[];
