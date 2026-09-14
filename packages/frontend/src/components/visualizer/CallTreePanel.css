@@ -1,0 +1,106 @@
+.calltree {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+}
+
+.calltree-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.calltree-stat {
+  font-size: 11.5px;
+  color: var(--text-3);
+}
+
+.calltree-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+.calltree-empty {
+  padding: 16px;
+  color: var(--text-3);
+  font-size: 12px;
+}
+
+.ct-edge {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1.4;
+}
+
+.ct-edge-live {
+  stroke: var(--next);
+  stroke-width: 2;
+}
+
+.ct-node {
+  cursor: pointer;
+}
+
+.ct-node rect {
+  fill: var(--bg-raised);
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.ct-node:hover rect {
+  stroke: var(--accent);
+}
+
+.ct-label {
+  text-anchor: middle;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--text);
+}
+
+.ct-result {
+  text-anchor: middle;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  fill: var(--text-3);
+}
+
+.ct-future {
+  opacity: 0.35;
+}
+
+.ct-future rect {
+  stroke-dasharray: 4 3;
+  fill: transparent;
+}
+
+.ct-done .ct-result {
+  fill: var(--ret);
+}
+
+.ct-failed rect {
+  stroke: var(--error);
+}
+
+.ct-failed .ct-result {
+  fill: var(--error);
+}
+
+.ct-onstack rect {
+  stroke: color-mix(in srgb, var(--next) 60%, transparent);
+}
+
+.ct-current rect {
+  fill: var(--next-soft);
+  stroke: var(--next);
+  stroke-width: 2;
+}
+
+.ct-current .ct-result {
+  fill: var(--next);
+}

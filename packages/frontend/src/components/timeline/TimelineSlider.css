@@ -1,0 +1,80 @@
+.timeline {
+  flex: 1;
+  min-width: 0;
+  padding: 0 4px;
+}
+
+.timeline-track {
+  position: relative;
+  height: 40px;
+  cursor: pointer;
+  border-radius: 6px;
+  background: var(--bg-raised);
+  border: 1px solid var(--border);
+  overflow: visible;
+  touch-action: none;
+}
+
+.timeline-empty .timeline-track {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.timeline-svg {
+  display: block;
+  overflow: visible;
+}
+
+.tl-profile {
+  fill: color-mix(in srgb, var(--accent) 16%, transparent);
+  stroke: color-mix(in srgb, var(--accent) 40%, transparent);
+  stroke-width: 1;
+}
+
+.tl-profile-past {
+  fill: color-mix(in srgb, var(--next) 30%, transparent);
+  stroke: var(--next);
+  stroke-width: 1;
+}
+
+.tl-output {
+  fill: var(--v-str);
+}
+
+.tl-error {
+  fill: var(--error);
+  opacity: 0.75;
+}
+
+.tl-bp {
+  fill: var(--error);
+  stroke: var(--bg-raised);
+  stroke-width: 1;
+}
+
+.tl-head line {
+  stroke: var(--text);
+  stroke-width: 2;
+}
+
+.tl-head circle {
+  fill: var(--text);
+  stroke: var(--bg);
+  stroke-width: 2;
+}
+
+.tl-tooltip {
+  position: absolute;
+  bottom: calc(100% + 6px);
+  transform: translateX(-50%);
+  padding: 3px 8px;
+  border-radius: 5px;
+  background: var(--bg-active);
+  border: 1px solid var(--border-strong);
+  color: var(--text);
+  font-size: 11px;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: 10;
+}

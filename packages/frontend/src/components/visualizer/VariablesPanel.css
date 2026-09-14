@@ -1,0 +1,148 @@
+.watches {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+}
+
+.watch-add {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  background: var(--bg-panel);
+  z-index: 1;
+}
+
+.watch-add input {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  outline: none;
+}
+
+.watch-add input:focus {
+  border-color: var(--accent);
+}
+
+.watch-add button {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 500;
+}
+
+.watch-add button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.watch-empty {
+  padding: 14px;
+  color: var(--text-3);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.watch-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.watch-row {
+  padding: 6px 10px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.watch-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.watch-expr {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--call);
+  white-space: nowrap;
+}
+
+.watch-value {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 1px 4px;
+}
+
+.v-ref {
+  color: var(--ptr);
+}
+
+.watch-err {
+  color: var(--error);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.watch-pending {
+  color: var(--text-3);
+  font-style: italic;
+  font-size: 11.5px;
+}
+
+.watch-remove {
+  width: 20px;
+  height: 20px;
+  border-radius: 4px;
+  color: var(--text-3);
+  font-size: 15px;
+  line-height: 1;
+}
+
+.watch-remove:hover {
+  background: var(--error-soft);
+  color: var(--error);
+}
+
+.watch-history {
+  position: relative;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: var(--bg-raised);
+}
+
+.watch-tick {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 8px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--text-3);
+  opacity: 0.45;
+}
+
+.watch-tick.past {
+  background: var(--change);
+  opacity: 0.8;
+}
+
+.watch-tick.now {
+  background: var(--next);
+  opacity: 1;
+  box-shadow: 0 0 0 2px var(--next-soft);
+}

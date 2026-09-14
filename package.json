@@ -1,0 +1,22 @@
+{
+  "name": "codelens",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Code animator and time-travel debugger: animated stack, heap and pointers",
+  "workspaces": [
+    "packages/core",
+    "packages/frontend"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "dev:frontend": "npm run dev --workspace=packages/frontend",
+    "dev:server": "node scripts/dev.mjs --server-only",
+    "build": "npm run build --workspace=packages/frontend",
+    "start": "node scripts/dev.mjs --server-only --no-reload",
+    "typecheck": "npm run lint --workspace=packages/frontend",
+    "test": "npm run test --workspace=packages/frontend && node scripts/pytest.mjs"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

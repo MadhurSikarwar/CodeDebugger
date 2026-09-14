@@ -1,0 +1,307 @@
+.heap-grid {
+  display: grid;
+  column-gap: 56px;
+  row-gap: 22px;
+  align-items: start;
+}
+
+.heap-card {
+  position: relative;
+  min-width: 64px;
+  max-width: 640px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-strong);
+  background: var(--heap-bg);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.heap-hot {
+  border-color: var(--ptr-hot);
+  box-shadow: 0 0 0 1px var(--ptr-hot), var(--shadow);
+}
+
+.heap-new-ring {
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  animation: new-ring 1.2s ease-out forwards;
+}
+
+@keyframes new-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--new);
+  }
+  30% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--new) 50%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+
+.heap-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px 4px 8px;
+  font-size: 11px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.heap-type {
+  font-weight: 600;
+  color: var(--accent);
+  font-family: var(--font-mono);
+}
+
+.heap-instance .heap-type {
+  color: var(--change);
+}
+
+.heap-class .heap-type,
+.heap-function .heap-type {
+  color: var(--call);
+}
+
+.heap-title {
+  color: var(--text-2);
+  font-family: var(--font-mono);
+}
+
+.heap-spacer {
+  flex: 1;
+}
+
+.heap-id {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-3);
+}
+
+.heap-mini-btn {
+  font-size: 12px;
+  width: 20px;
+  height: 18px;
+  border-radius: 4px;
+  color: var(--text-3);
+}
+
+.heap-mini-btn:hover,
+.heap-mini-btn.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.heap-empty {
+  padding: 6px 10px;
+  font-size: 11.5px;
+  color: var(--text-3);
+  font-style: italic;
+}
+
+.heap-repr,
+.heap-fn {
+  padding: 6px 10px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.heap-fn {
+  color: var(--call);
+}
+
+.heap-fn-meta {
+  display: flex;
+  flex-direction: column;
+  padding: 0 10px 6px;
+  font-size: 10.5px;
+  color: var(--text-3);
+}
+
+.heap-fn-parent b {
+  color: var(--call);
+  font-family: var(--font-mono);
+  font-weight: 500;
+}
+
+/* ── Sequences (list / tuple / set) ───────────────────────── */
+
+.seq {
+  display: grid;
+  grid-template-rows: auto auto;
+  padding: 6px 6px 4px;
+  row-gap: 2px;
+}
+
+.seq-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  border: 1px solid var(--border-strong);
+  margin-left: -1px;
+  background: var(--bg-raised);
+}
+
+.seq-cell:first-child {
+  border-radius: 5px 0 0 5px;
+  margin-left: 0;
+}
+
+.seq-list .seq-cell:nth-last-child(1 of .seq-cell),
+.seq-tuple .seq-cell:nth-last-child(1 of .seq-cell) {
+  border-radius: 0 5px 5px 0;
+}
+
+.seq-tuple .seq-cell {
+  background: transparent;
+  border-style: dashed;
+}
+
+.seq-set .seq-cell {
+  border-radius: 12px;
+  margin: 0 3px 0 0;
+}
+
+.seq-index {
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  text-align: center;
+  color: var(--text-3);
+  border-bottom: 1px solid var(--border);
+  padding: 0 4px;
+  line-height: 14px;
+}
+
+.seq-value {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 26px;
+  padding: 0 6px;
+}
+
+.seq-more {
+  justify-content: center;
+  align-items: center;
+  padding: 0 8px;
+  color: var(--text-3);
+  font-size: 11px;
+  border-style: dashed;
+}
+
+.seq-markers {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding-top: 2px;
+}
+
+.idx-marker {
+  --hue: 200;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  color: hsl(var(--hue) 80% 66%);
+}
+
+[data-theme="light"] .idx-marker {
+  color: hsl(var(--hue) 70% 38%);
+}
+
+.idx-caret {
+  font-size: 8px;
+  margin-bottom: 1px;
+}
+
+.idx-inactive {
+  opacity: 0.4;
+}
+
+/* bar chart view */
+.seq-bars .seq-cell {
+  background: transparent;
+  border-color: transparent;
+  border-radius: 0;
+}
+
+.bar-wrap {
+  position: relative;
+  height: 96px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0 3px;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.bar {
+  width: 100%;
+  min-width: 14px;
+  border-radius: 3px 3px 0 0;
+  background: linear-gradient(180deg, var(--accent), var(--accent-strong));
+}
+
+.bar-neg {
+  background: linear-gradient(180deg, var(--error), color-mix(in srgb, var(--error) 70%, black));
+}
+
+.bar-changed {
+  background: linear-gradient(180deg, var(--change), color-mix(in srgb, var(--change) 70%, black));
+}
+
+.bar-label {
+  position: absolute;
+  top: 2px;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  color: var(--text-2);
+}
+
+/* ── Key/value tables (dict, instance, class) ─────────────── */
+
+.kv {
+  display: grid;
+  grid-template-columns: max-content minmax(40px, max-content);
+  padding: 3px 0;
+}
+
+.kv-row {
+  display: contents;
+}
+
+.kv-key,
+.kv-val {
+  display: flex;
+  align-items: center;
+  min-height: 24px;
+  padding: 0 10px;
+}
+
+.kv-key {
+  justify-content: flex-end;
+  border-right: 1px solid var(--border);
+}
+
+.kv-field {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--text);
+}
+
+.kv-more {
+  grid-column: 1 / -1;
+  padding: 2px 10px;
+  color: var(--text-3);
+  font-size: 11px;
+}

@@ -1,0 +1,392 @@
+/* ============================================================
+   CodeLens design tokens — dark default, light via [data-theme]
+   ============================================================ */
+
+:root {
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, monospace;
+
+  --bg: #0b0e14;
+  --bg-panel: #0f131b;
+  --bg-raised: #151a24;
+  --bg-hover: #1b2230;
+  --bg-active: #222b3b;
+  --border: #1f2735;
+  --border-strong: #2c3647;
+
+  --text: #dfe6f2;
+  --text-2: #9aa6ba;
+  --text-3: #647089;
+
+  --accent: #5aa9ff;
+  --accent-strong: #3d8bff;
+  --accent-soft: rgba(90, 169, 255, 0.14);
+
+  --next: #3ddc97;          /* line about to run / active frame */
+  --next-soft: rgba(61, 220, 151, 0.12);
+  --prev: rgba(154, 166, 186, 0.1);
+  --change: #ffb547;        /* value changed this step */
+  --change-soft: rgba(255, 181, 71, 0.28);
+  --new: #5aa9ff;
+  --error: #ff5c69;
+  --error-soft: rgba(255, 92, 105, 0.14);
+  --call: #b28dff;
+  --ret: #3ddc97;
+
+  --v-int: #f5a97f;
+  --v-str: #a5e075;
+  --v-bool: #ff9e64;
+  --v-none: #7f8ba0;
+  --v-float: #f5a97f;
+
+  --ptr: #6aa8f7;
+  --ptr-dim: rgba(106, 168, 247, 0.32);
+  --ptr-hot: #ffd166;
+
+  --frame-bg: #121823;
+  --frame-top: #14202a;
+  --heap-bg: #131925;
+
+  --shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+  --radius: 8px;
+  --radius-sm: 5px;
+  color-scheme: dark;
+}
+
+[data-theme="light"] {
+  --bg: #eef1f6;
+  --bg-panel: #ffffff;
+  --bg-raised: #f6f8fb;
+  --bg-hover: #edf1f7;
+  --bg-active: #e2e8f2;
+  --border: #dde3ec;
+  --border-strong: #c7d0dd;
+
+  --text: #1d2433;
+  --text-2: #4f5b70;
+  --text-3: #8591a5;
+
+  --accent: #1f6feb;
+  --accent-strong: #1558c0;
+  --accent-soft: rgba(31, 111, 235, 0.1);
+
+  --next: #0f9d63;
+  --next-soft: rgba(15, 157, 99, 0.1);
+  --prev: rgba(79, 91, 112, 0.08);
+  --change: #d97706;
+  --change-soft: rgba(217, 119, 6, 0.22);
+  --new: #1f6feb;
+  --error: #d7263d;
+  --error-soft: rgba(215, 38, 61, 0.1);
+  --call: #7c4dff;
+  --ret: #0f9d63;
+
+  --v-int: #c2410c;
+  --v-str: #2f8a1f;
+  --v-bool: #c2410c;
+  --v-none: #7b8698;
+  --v-float: #c2410c;
+
+  --ptr: #2f6fdb;
+  --ptr-dim: rgba(47, 111, 219, 0.3);
+  --ptr-hot: #d97706;
+
+  --frame-bg: #f8fafc;
+  --frame-top: #f0fbf6;
+  --heap-bg: #ffffff;
+
+  --shadow: 0 4px 16px rgba(30, 40, 60, 0.1);
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  width: 100%;
+  overflow: hidden;
+}
+
+body {
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--text);
+  background: var(--bg);
+  line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+
+kbd {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--border-strong);
+  border-bottom-width: 2px;
+  background: var(--bg-raised);
+  color: var(--text-2);
+}
+
+/* ── Panels ─────────────────────────────────────────────────── */
+
+.panel-header {
+  height: 34px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 10px 0 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+  font-size: 12px;
+  color: var(--text-2);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.panel-title {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.panel-spacer {
+  flex: 1;
+}
+
+.tool-btn {
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-sm);
+  color: var(--text-2);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.tool-btn:hover {
+  background: var(--bg-hover);
+  color: var(--text);
+}
+
+.tool-btn.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.tool-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border);
+  margin: 0 2px;
+}
+
+/* ── Tabs ───────────────────────────────────────────────────── */
+
+.tabs {
+  display: flex;
+  align-items: stretch;
+  height: 34px;
+  gap: 2px;
+  padding: 0 6px;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-panel);
+  flex-shrink: 0;
+}
+
+.tab {
+  padding: 0 10px;
+  font-size: 12px;
+  color: var(--text-3);
+  border-bottom: 2px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tab:hover {
+  color: var(--text);
+}
+
+.tab.active {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
+
+.tab-count {
+  font-size: 10px;
+  padding: 0 5px;
+  border-radius: 8px;
+  background: var(--bg-active);
+  color: var(--text-2);
+}
+
+/* ── Values (shared by memory view, watches, editor hovers) ─── */
+
+.v {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  white-space: pre;
+}
+.v-int,
+.v-float {
+  color: var(--v-int);
+}
+.v-str {
+  color: var(--v-str);
+}
+.v-bool {
+  color: var(--v-bool);
+}
+.v-none {
+  color: var(--v-none);
+  font-style: italic;
+}
+.v-prim {
+  color: var(--text-2);
+}
+.v-missing {
+  color: var(--text-3);
+}
+
+.v-chip {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 0 6px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+  white-space: nowrap;
+}
+.v-chip-function {
+  color: var(--call);
+  border-color: color-mix(in srgb, var(--call) 35%, transparent);
+}
+.v-chip-class {
+  color: var(--change);
+  border-color: color-mix(in srgb, var(--change) 35%, transparent);
+}
+
+.ptr {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  cursor: crosshair;
+  vertical-align: middle;
+}
+
+.ptr-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ptr);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--ptr) 22%, transparent);
+  transition: transform 0.15s ease;
+}
+
+.ptr:hover .ptr-dot,
+.ptr-hot .ptr-dot {
+  background: var(--ptr-hot);
+  transform: scale(1.25);
+}
+
+/* ── Change animations ─────────────────────────────────────── */
+
+@keyframes flash-change {
+  0% {
+    background: var(--change-soft);
+    box-shadow: 0 0 0 2px var(--change);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+@keyframes flash-new {
+  0% {
+    background: var(--accent-soft);
+    box-shadow: 0 0 0 2px var(--new);
+  }
+  100% {
+    background: transparent;
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.flash-change {
+  animation: flash-change 1.1s ease-out;
+  border-radius: 4px;
+}
+
+.flash-new {
+  animation: flash-new 1.1s ease-out;
+  border-radius: 4px;
+}
+
+[data-motion="off"] .flash-change,
+[data-motion="off"] .flash-new {
+  animation: none;
+  background: var(--change-soft);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.spinner {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+.spinner-lg {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 3px solid var(--accent);
+  border-right-color: transparent;
+  animation: spin 0.8s linear infinite;
+}
