@@ -22,9 +22,13 @@ registry = AdapterRegistry()
 
 
 def _setup() -> None:
+    from codelens.adapters.c.adapter import CAdapter, CppAdapter
+    from codelens.adapters.java.adapter import JavaAdapter
+    from codelens.adapters.javascript.adapter import JavaScriptAdapter, TypeScriptAdapter
     from codelens.adapters.python.adapter import PythonAdapter
 
-    registry.register(PythonAdapter())
+    for adapter in (PythonAdapter(), JavaScriptAdapter(), TypeScriptAdapter(), JavaAdapter(), CAdapter(), CppAdapter()):
+        registry.register(adapter)
 
 
 _setup()

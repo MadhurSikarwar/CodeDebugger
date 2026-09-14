@@ -31,6 +31,9 @@ async def run(request: RunRequest):
     adapter = registry.get(request.language)
     if adapter is None:
         raise HTTPException(status_code=400, detail=f"Unsupported language: {request.language}")
+    info = adapter.info()
+    if not info.available:
+        raise HTTPException(status_code=400, detail=f"{info.name} is unavailable: {info.reason}")
     async with _run_slots:
         trace = await run_in_threadpool(adapter.run, request)
     # the adapter already produced JSON text; don't re-parse multi-MB traces

@@ -6,13 +6,14 @@ string (schema: packages/core/src/trace.ts). The frontend does all stepping,
 time travel and animation from that trace, so adapters never need live
 pause/step plumbing — they only need to record faithfully.
 
-Adding a language (C/C++, Java, JavaScript, ...) means:
-  1. Implement LanguageAdapter.run() producing the same trace schema
+Adding a language means:
+  1. Implement LanguageAdapter.run() producing the trace schema
   2. Register it in codelens/adapters/registry.py
 """
 from __future__ import annotations
 
 import json
+import shutil
 from abc import ABC, abstractmethod
 from typing import Optional
 
@@ -43,6 +44,8 @@ class LanguageInfo(BaseModel):
     monaco: str
     extension: str
     features: list[str]
+    available: bool = True
+    reason: Optional[str] = None
 
 
 class LanguageAdapter(ABC):
@@ -71,3 +74,26 @@ def error_trace(language: str, reason: str, message: str) -> str:
         "stats": {"steps": 0, "durationMs": 0, "maxDepth": 0, "calls": 0},
         "compileError": None,
     })
+
+
+def compile_error_trace(language: str, error: dict, output: str = "") -> str:
+    """A trace for a program that failed to compile; `error` matches CompileError."""
+    return json.dumps({
+        "language": language,
+        "steps": [],
+        "frames": {},
+        "stdout": output,
+        "stderrRanges": [[0, len(output)]] if output else [],
+        "end": {"reason": "compile_error", "message": f"{error['type']}: {error['msg']}"},
+        "watches": [],
+        "stats": {"steps": 0, "durationMs": 0, "maxDepth": 0, "calls": 0},
+        "compileError": error,
+    })
+
+
+def find_tool(*names: str) -> Optional[str]:
+    for name in names:
+        path = shutil.which(name)
+        if path:
+            return path
+    return None
